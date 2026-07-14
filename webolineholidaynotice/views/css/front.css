@@ -1,4 +1,6 @@
 .weboline-holiday-modal {
+  /* Niveau 1 : la modal recouvre la fenetre pour etre visible au chargement. */
+  /* Niveau 2 : z-index 1050 reste au-dessus du theme Classic sans viser une valeur extreme. */
   position: fixed;
   inset: 0;
   z-index: 1050;
@@ -11,10 +13,14 @@
 }
 
 .weboline-holiday-modal[hidden] {
+  /* Niveau 1 : l'attribut hidden ferme proprement la modal. */
+  /* Niveau 2 : le JS n'a pas besoin de manipuler des classes CSS multiples. */
   display: none;
 }
 
 .weboline-holiday-modal__backdrop {
+  /* Niveau 1 : fond sombre pour isoler le message. */
+  /* Niveau 2 : le blur est un bonus visuel, la couleur rgba assure la lisibilite meme sans support blur. */
   position: absolute;
   inset: 0;
   background: rgba(17, 24, 39, 0.56);
@@ -22,6 +28,8 @@
 }
 
 .weboline-holiday-modal__dialog {
+  /* Niveau 1 : boite principale de contenu, centree et responsive. */
+  /* Niveau 2 : max-height + overflow evitent qu'un long message sorte de l'ecran. */
   position: relative;
   box-sizing: border-box;
   width: min(100%, 560px);
@@ -37,6 +45,8 @@
 }
 
 .weboline-holiday-modal__badge {
+  /* Niveau 1 : repere visuel simple en haut de la modal. */
+  /* Niveau 2 : currentColor permet de rester coherent avec la couleur de texte configuree. */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,6 +100,8 @@
 }
 
 .weboline-holiday-modal__button {
+  /* Niveau 1 : bouton principal clair pour continuer la vente en ligne. */
+  /* Niveau 2 : hauteur minimale 44px pour une zone tactile correcte sur mobile. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -118,10 +130,14 @@
 }
 
 body.weboline-holiday-modal-open {
+  /* Niveau 1 : bloque le scroll derriere la modal. */
+  /* Niveau 2 : la classe est ajoutee puis retiree par front.js. */
   overflow: hidden;
 }
 
 @media (max-width: 767px) {
+  /* Niveau 1 : sur mobile, la modal descend en bas comme une feuille de dialogue. */
+  /* Niveau 2 : ce placement laisse le contenu plus stable sur les petits ecrans. */
   .weboline-holiday-modal {
     align-items: flex-end;
     padding: 0.75rem;

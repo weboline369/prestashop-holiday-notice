@@ -7,6 +7,8 @@ if (!defined('_PS_VERSION_')) {
 
 class WebolineHolidayNotice extends Module
 {
+    // Niveau 1 : toutes les cles de configuration sont centralisees ici.
+    // Niveau 2 : cela evite les fautes de frappe entre installation, formulaire et affichage.
     private const CONFIG_ENABLED = 'weboline_HOLIDAY_ENABLED';
     private const CONFIG_START_AT = 'weboline_HOLIDAY_START_AT';
     private const CONFIG_END_AT = 'weboline_HOLIDAY_END_AT';
@@ -17,6 +19,9 @@ class WebolineHolidayNotice extends Module
     private const DEFAULT_BACKGROUND_COLOR = '#FFFFFF';
     private const DEFAULT_TEXT_COLOR = '#4BB3FD';
     private const DATE_FORMAT = 'Y-m-d H:i:s';
+
+    // Niveau 1 : hooks que le module doit connaitre.
+    // Niveau 2 : displayFooter rend la modal, displayHeader charge les assets, les autres restent pour compatibilite historique.
     private const DISPLAY_HOOKS = [
         'displayNavFullWidth',
         'displayBanner',
@@ -29,6 +34,8 @@ class WebolineHolidayNotice extends Module
 
     public function __construct()
     {
+        // Niveau 1 : metadonnees lues par le gestionnaire de modules PrestaShop.
+        // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
         $this->version = '1.1.0';
@@ -48,6 +55,8 @@ class WebolineHolidayNotice extends Module
 
     public function install(): bool
     {
+        // Niveau 1 : l'installation doit tout preparer en une seule chaine verifiee.
+        // Niveau 2 : si une etape echoue, PrestaShop recoit false et annule l'installation.
         return parent::install()
             && $this->registerDisplayHooks()
             && $this->installConfiguration();
@@ -61,6 +70,9 @@ class WebolineHolidayNotice extends Module
     public function getContent(): string
     {
         $output = '';
+
+        // Niveau 1 : utile apres une mise a jour du module deja installe.
+        // Niveau 2 : si un nouveau hook a ete ajoute dans une version, on l'enregistre en ouvrant la configuration.
         $output .= $this->ensureDisplayHooksAreRegistered();
 
         if (Tools::isSubmit('submitWebolineHolidayNotice')) {
@@ -75,6 +87,8 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayNavFullWidth(array $params): string
     {
+        // Niveau 1 : ancien emplacement du bandeau, garde pour ne pas casser les installations existantes.
+        // Niveau 2 : depuis la 1.1.0, la modal est rendue uniquement dans displayFooter.
         return '';
     }
 
@@ -85,6 +99,8 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayBanner(array $params): string
     {
+        // Niveau 1 : hook de repli historique.
+        // Niveau 2 : il ne doit plus afficher de HTML pour eviter un doublon avec la modal.
         return '';
     }
 
@@ -95,6 +111,8 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayTop(array $params): string
     {
+        // Niveau 1 : hook de repli historique.
+        // Niveau 2 : il reste enregistre mais silencieux depuis le passage en modal.
         return '';
     }
 
@@ -103,6 +121,8 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayFooter(array $params): string
     {
+        // Niveau 1 : displayFooter est place en fin de page, ideal pour injecter une modal.
+        // Niveau 2 : le rendu reste conditionnel, donc aucun HTML n'est genere hors periode ou hors accueil.
         return $this->renderModal();
     }
 
@@ -111,10 +131,14 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayHeader(array $params): void
     {
+        // Niveau 1 : displayHeader sert uniquement a charger CSS/JS.
+        // Niveau 2 : ne jamais retourner la modal ici, ce hook appartient a la zone <head>.
         if (!$this->shouldDisplayModal()) {
             return;
         }
 
+        // Niveau 1 : securite de compatibilite avec les controleurs front.
+        // Niveau 2 : certains contextes PrestaShop peuvent ne pas exposer registerStylesheet/registerJavascript.
         if (!isset($this->context->controller) || !method_exists($this->context->controller, 'registerStylesheet')) {
             return;
         }
@@ -144,6 +168,8 @@ class WebolineHolidayNotice extends Module
 
     private function installConfiguration(): bool
     {
+        // Niveau 1 : valeurs par defaut creees a l'installation.
+        // Niveau 2 : le module est desactive par defaut pour ne rien afficher sans action marchand.
         return Configuration::updateValue(self::CONFIG_ENABLED, '0')
             && Configuration::updateValue(self::CONFIG_START_AT, '')
             && Configuration::updateValue(self::CONFIG_END_AT, '')
@@ -154,6 +180,8 @@ class WebolineHolidayNotice extends Module
 
     private function registerDisplayHooks(): bool
     {
+        // Niveau 1 : inscription aux hooks PrestaShop.
+        // Niveau 2 : un hook non inscrit ne declenchera jamais la methode hookDisplay...
         foreach (self::DISPLAY_HOOKS as $hookName) {
             if (!$this->registerHook($hookName)) {
                 return false;
@@ -167,6 +195,8 @@ class WebolineHolidayNotice extends Module
     {
         $registeredMissingHook = false;
 
+        // Niveau 1 : mise a niveau douce pour les boutiques deja installees.
+        // Niveau 2 : evite de demander une desinstallation/reinstallation apres ajout d'un hook.
         foreach (self::DISPLAY_HOOKS as $hookName) {
             if ($this->isRegisteredInHook($hookName)) {
                 continue;
@@ -191,6 +221,8 @@ class WebolineHolidayNotice extends Module
 
     private function deleteConfiguration(): bool
     {
+        // Niveau 1 : nettoyage a la desinstallation.
+        // Niveau 2 : aucune table SQL n'existe, seules les cles Configuration sont supprimees.
         return Configuration::deleteByName(self::CONFIG_ENABLED)
             && Configuration::deleteByName(self::CONFIG_START_AT)
             && Configuration::deleteByName(self::CONFIG_END_AT)
@@ -201,6 +233,8 @@ class WebolineHolidayNotice extends Module
 
     private function processConfigurationForm(): string
     {
+        // Niveau 1 : pipeline de soumission BO.
+        // Niveau 2 : lire, valider, puis enregistrer seulement si tout est correct.
         $values = $this->getSubmittedConfigurationValues();
         $errors = $this->validateConfigurationValues($values);
 
@@ -217,6 +251,8 @@ class WebolineHolidayNotice extends Module
 
     private function renderConfigurationForm(): string
     {
+        // Niveau 1 : HelperForm genere une page de configuration PrestaShop classique.
+        // Niveau 2 : cela evite un controleur Symfony pour un besoin volontairement simple.
         $helper = new HelperForm();
         $helper->show_toolbar = false;
         $helper->table = $this->table;
@@ -244,6 +280,8 @@ class WebolineHolidayNotice extends Module
      */
     private function getConfigurationForm(): array
     {
+        // Niveau 1 : definition declarative des champs du formulaire BO.
+        // Niveau 2 : les noms des champs sont les memes constantes que les cles Configuration.
         return [
             'form' => [
                 'legend' => [
@@ -317,6 +355,8 @@ class WebolineHolidayNotice extends Module
      */
     private function getConfigurationFormValues(): array
     {
+        // Niveau 1 : valeurs affichees quand on ouvre le formulaire.
+        // Niveau 2 : les couleurs repassent par une validation pour eviter d'afficher un style invalide.
         return [
             self::CONFIG_ENABLED => (int) Configuration::get(self::CONFIG_ENABLED),
             self::CONFIG_START_AT => (string) Configuration::get(self::CONFIG_START_AT),
@@ -334,6 +374,8 @@ class WebolineHolidayNotice extends Module
     {
         $message = (string) Tools::getValue(self::CONFIG_MESSAGE, '');
 
+        // Niveau 1 : lecture des donnees postees par le formulaire.
+        // Niveau 2 : le message est assaini des maintenant, avant toute sauvegarde.
         return [
             self::CONFIG_ENABLED => (int) Tools::getValue(self::CONFIG_ENABLED, 0),
             self::CONFIG_START_AT => trim((string) Tools::getValue(self::CONFIG_START_AT, '')),
@@ -353,6 +395,8 @@ class WebolineHolidayNotice extends Module
     {
         $errors = [];
 
+        // Niveau 1 : validation stricte avant enregistrement.
+        // Niveau 2 : en cas d'erreur, aucune valeur n'est sauvegardee partiellement.
         if (!in_array((int) $values[self::CONFIG_ENABLED], [0, 1], true)) {
             $errors[] = $this->l('La valeur d\'activation est invalide.');
         }
@@ -394,6 +438,8 @@ class WebolineHolidayNotice extends Module
      */
     private function saveConfigurationValues(array $values): bool
     {
+        // Niveau 1 : sauvegarde dans la table Configuration native de PrestaShop.
+        // Niveau 2 : le troisieme argument true autorise le HTML deja nettoye pour le message.
         return Configuration::updateValue(self::CONFIG_ENABLED, (string) (int) $values[self::CONFIG_ENABLED])
             && Configuration::updateValue(self::CONFIG_START_AT, (string) $values[self::CONFIG_START_AT])
             && Configuration::updateValue(self::CONFIG_END_AT, (string) $values[self::CONFIG_END_AT])
@@ -404,6 +450,8 @@ class WebolineHolidayNotice extends Module
 
     private function shouldDisplayNotice(): bool
     {
+        // Niveau 1 : condition metier commune a tous les affichages.
+        // Niveau 2 : si une configuration est incomplete ou incoherente, on n'affiche rien.
         if ((bool) Configuration::get(self::CONFIG_ENABLED) !== true) {
             return false;
         }
@@ -417,16 +465,22 @@ class WebolineHolidayNotice extends Module
 
         $now = new DateTimeImmutable('now', $this->getShopTimeZone());
 
+        // Niveau 1 : bornes inclusives.
+        // Niveau 2 : le message apparait exactement a la date de debut et reste visible exactement a la date de fin.
         return $now >= $startAt && $now <= $endAt;
     }
 
     private function shouldDisplayModal(): bool
     {
+        // Niveau 1 : la modal est volontairement limitee a la page d'accueil.
+        // Niveau 2 : les pages produit, panier et tunnel de commande restent libres de cette interruption.
         return $this->shouldDisplayNotice() && $this->isHomePage();
     }
 
     private function isHomePage(): bool
     {
+        // Niveau 1 : detection de la page d'accueil dans les contextes PrestaShop courants.
+        // Niveau 2 : on teste plusieurs proprietes car elles varient selon les themes/controlleurs.
         if (!isset($this->context->controller)) {
             return false;
         }
@@ -446,6 +500,8 @@ class WebolineHolidayNotice extends Module
 
     private function renderModal(): string
     {
+        // Niveau 1 : rendu Smarty de la modal.
+        // Niveau 2 : le garde-fou modalRendered evite un double affichage si plusieurs hooks appellent cette methode.
         if ($this->modalRendered || !$this->shouldDisplayModal()) {
             return '';
         }
@@ -469,6 +525,8 @@ class WebolineHolidayNotice extends Module
             return null;
         }
 
+        // Niveau 1 : parsing strict du format attendu par le module.
+        // Niveau 2 : le prefixe "!" initialise les champs non fournis et evite des surprises liees a l'heure courante.
         $date = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $value, $this->getShopTimeZone());
         $errors = DateTimeImmutable::getLastErrors();
 
@@ -494,6 +552,8 @@ class WebolineHolidayNotice extends Module
 
     private function getShopTimeZone(): DateTimeZone
     {
+        // Niveau 1 : le fuseau horaire vient de PrestaShop, pas du serveur.
+        // Niveau 2 : UTC est seulement un filet de securite si la configuration boutique est absente ou invalide.
         $timezone = (string) Configuration::get('PS_TIMEZONE');
 
         if ($timezone === '') {
@@ -516,6 +576,8 @@ class WebolineHolidayNotice extends Module
     {
         $value = strtoupper((string) Configuration::get($key));
 
+        // Niveau 1 : defense cote affichage.
+        // Niveau 2 : meme si une valeur invalide arrive en base, le CSS recoit une couleur sure.
         if (!$this->isValidHexColor($value)) {
             return $fallback;
         }
@@ -531,12 +593,15 @@ class WebolineHolidayNotice extends Module
     private function sanitizeMessage(string $message): string
     {
         $allowedTags = '<p><br><strong><b><em><i><a>';
+
+        // Niveau 1 : on garde uniquement une mise en forme simple.
+        // Niveau 2 : les attributs evenementiels et les liens javascript/data/vbscript sont retires avant purification.
         $message = strip_tags($message, $allowedTags);
         $message = preg_replace('/\s(on[a-z]+)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $message) ?? '';
         $message = preg_replace('/\s(href)\s*=\s*([\'"]?)\s*(javascript|data|vbscript):[^\'"\s>]*/i', ' href="#"', $message) ?? '';
 
-        // The message is cleaned before storage: PrestaShop removes dangerous HTML,
-        // then the module restricts tags/attributes to basic formatting and links.
+        // Niveau 1 : derniere passe de nettoyage par PrestaShop avant stockage.
+        // Niveau 2 : le template peut ensuite utiliser nofilter car cette valeur a deja ete assainie.
         return Tools::purifyHTML($message);
     }
 }

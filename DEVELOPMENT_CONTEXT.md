@@ -138,3 +138,4 @@ A faire sur une boutique de test PrestaShop 8.2.1 :
 - Ajout de ce fichier de contexte et de `AGENTS.md`.
 - Correctif 1.0.1 prepare pour ajouter `displayBanner` et `displayTop` comme hooks de repli front-office.
 - Evolution 1.1.0 : remplacement du bandeau par une modal responsive sur la page d'accueil avec bouton `J'ai compris`.
+- Passe de commentaires ajoutee pour expliquer le code en deux niveaux : intention generale et point de vigilance pour un dev junior.
