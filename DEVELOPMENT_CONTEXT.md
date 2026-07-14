@@ -4,13 +4,13 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 
 ## Etat actuel
 
-- Depot local : `/Volumes/DEV-SSD/GitHub/prestashop-holiday-notice`
+- Depot local : chemin dependant de l'environnement de developpement.
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
 - Version actuelle : `1.2.0`
 - Archive actuelle : `webolineholidaynotice-1.2.0.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
-- Depot GitHub : non cree lors de l'initialisation, car `gh` n'etait pas disponible localement.
+- Depot GitHub : `weboline369/prestashop-holiday-notice`.
 
 ## Objectif du module
 
@@ -83,7 +83,7 @@ unzip -l webolineholidaynotice-1.2.0.zip
 git status
 ```
 
-Dans cet environnement Codex, les commandes shell doivent etre prefixees par `rtk` selon les consignes locales, par exemple :
+Dans certains environnements Codex locaux, les commandes shell peuvent devoir etre prefixees par `rtk`, par exemple :
 
 ```sh
 rtk git status

@@ -4,6 +4,18 @@ Module PrestaShop permettant d'afficher automatiquement une information de conge
 
 Le module est volontairement simple : il n'ajoute aucune table SQL, ne modifie aucun fichier du coeur, n'utilise aucun override et ne charge aucune dependance JavaScript.
 
+## Telechargement
+
+La version installable du module est disponible dans les releases GitHub du projet.
+
+Telechargez l'archive :
+
+```text
+webolineholidaynotice-1.2.0.zip
+```
+
+Puis installez-la depuis le gestionnaire de modules PrestaShop.
+
 ## Compatibilite
 
 - PrestaShop 8.2.1
@@ -13,7 +25,7 @@ Le module est volontairement simple : il n'ajoute aucune table SQL, ne modifie a
 
 Le module est concu pour PrestaShop 8.2.1.
 
-le code a fait l’objet de contrôles statiques, mais que la validation finale doit être réalisée sur une boutique de test PrestaShop 8.2.1.
+Le code a fait l’objet de contrôles statiques, mais que la validation finale doit être réalisée sur une boutique de test PrestaShop 8.2.1.
 
 ## Fonctionnalites
 
@@ -27,7 +39,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 - Modal moderne et responsive sur la page d'accueil.
 - Affichage de la periode de conges configuree.
 - Bouton `J'ai compris` pour fermer la modal et poursuivre la vente en ligne.
-- Chargement CSS et JavaScript local uniquement lorsque la modal doit etre affichee.
+- Chargement CSS et JavaScript local uniquement pendant la periode active.
 
 ## Prerequis
 
@@ -37,7 +49,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Installation par ZIP
 
-1. Generer ou recuperer l'archive `webolineholidaynotice-1.2.0.zip`.
+1. Telecharger l'archive `webolineholidaynotice-1.2.0.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -170,3 +182,9 @@ La desinstallation supprime les cles de configuration creees par le module. Elle
 ## Licence
 
 MIT. Voir le fichier `LICENSE`.
+
+## Contribution
+
+Les contributions sont bienvenues. Voir `CONTRIBUTING.md`.
+
+Pour signaler une vulnerabilite, voir `SECURITY.md`.
