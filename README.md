@@ -1,6 +1,6 @@
 # Weboline - Avis de conges
 
-Module PrestaShop permettant d'afficher automatiquement un bandeau d'information pendant une periode de conges ou de fermeture temporaire.
+Module PrestaShop permettant d'afficher automatiquement une information de conges ou de fermeture temporaire sur la page d'accueil.
 
 Le module est volontairement simple : il n'ajoute aucune table SQL, ne modifie aucun fichier du coeur, n'utilise aucun override et ne charge aucune dependance JavaScript.
 
@@ -17,14 +17,16 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Fonctionnalites
 
-- Activation ou desactivation du bandeau depuis le back-office.
+- Activation ou desactivation de l'affichage depuis le back-office.
 - Date et heure de debut d'affichage.
 - Date et heure de fin d'affichage.
 - Message configurable avec HTML limite et assaini.
 - Couleur de fond configurable au format `#RRGGBB`.
 - Couleur de texte configurable au format `#RRGGBB`.
 - Affichage uniquement pendant la periode configuree.
-- Chargement CSS uniquement lorsque le bandeau doit etre affiche.
+- Modal moderne et responsive sur la page d'accueil.
+- Bouton `J'ai compris` pour fermer la modal et poursuivre la vente en ligne.
+- Chargement CSS et JavaScript local uniquement lorsque la modal doit etre affichee.
 
 ## Prerequis
 
@@ -34,7 +36,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Installation par ZIP
 
-1. Generer ou recuperer l'archive `webolineholidaynotice-1.0.1.zip`.
+1. Generer ou recuperer l'archive `webolineholidaynotice-1.1.0.zip`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -68,19 +70,19 @@ Les couleurs doivent respecter strictement le format hexadecimal `#RRGGBB`.
 
 ## Logique d'affichage des dates
 
-Le bandeau est affiche uniquement si :
+La modal est affichee uniquement si :
 
 1. l'option d'activation est cochee ;
 2. la date courante de la boutique est superieure ou egale a la date de debut ;
 3. la date courante de la boutique est inferieure ou egale a la date de fin.
 
-Si une date est absente, invalide, incomplete ou si la date de fin est anterieure a la date de debut, aucun bandeau n'est affiche.
+Si une date est absente, invalide, incomplete ou si la date de fin est anterieure a la date de debut, aucune modal n'est affichee.
 
 Le module s'appuie sur le fuseau horaire configure dans PrestaShop et non directement sur le fuseau horaire serveur.
 
-## Emplacement du bandeau
+## Emplacement de l'affichage
 
-Le bandeau est rendu via le hook `displayNavFullWidth`. La feuille de style est chargee via `displayHeader` avec l'enregistrement officiel des assets du controleur front-office.
+La modal est rendue sur la page d'accueil via le hook `displayFooter`. Les assets sont charges via `displayHeader` avec les methodes officielles du controleur front-office.
 
 En dehors de la periode configuree, le module ne genere aucun balisage visible.
 
@@ -103,15 +105,16 @@ En dehors de la periode configuree, le module ne genere aucun balisage visible.
 
 ### Affichage
 
-- Verifier que le bandeau est absent lorsque le module est desactive.
-- Verifier que le bandeau est absent avant la date de debut.
-- Verifier que le bandeau est present entre les deux dates.
-- Verifier que le bandeau est present exactement a la date de debut.
-- Verifier que le bandeau est present exactement a la date de fin.
-- Verifier que le bandeau est absent apres la date de fin.
-- Verifier que le bandeau est visible sur la page d'accueil.
-- Verifier que le bandeau est visible sur une page produit.
-- Verifier que le bandeau est visible sur le panier.
+- Verifier que la modal est absente lorsque le module est desactive.
+- Verifier que la modal est absente avant la date de debut.
+- Verifier que la modal est presente entre les deux dates.
+- Verifier que la modal est presente exactement a la date de debut.
+- Verifier que la modal est presente exactement a la date de fin.
+- Verifier que la modal est absente apres la date de fin.
+- Verifier que la modal est visible sur la page d'accueil.
+- Verifier que la modal est absente sur une page produit.
+- Verifier que la modal est absente sur le panier.
+- Verifier que le bouton `J'ai compris` ferme la modal.
 - Verifier l'affichage sur mobile.
 - Verifier l'affichage correct d'un message avec accents.
 - Verifier que le HTML autorise est affiche.
@@ -134,14 +137,14 @@ Depuis la racine du depot :
 Le script produit :
 
 ```text
-webolineholidaynotice-1.0.1.zip
+webolineholidaynotice-1.1.0.zip
 ```
 
 Le dossier `vendor/` et les fichiers de developpement ne sont pas inclus dans l'archive du module.
 
 ## Cache
 
-Le bandeau depend de l'heure courante. Le module n'utilise pas de cache Smarty persistant pour son template.
+L'affichage depend de l'heure courante. Le module n'utilise pas de cache Smarty persistant pour son template.
 
 Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une purge apres une modification immediate des parametres.
 
@@ -149,9 +152,8 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.0.1
+## Limitations de la version 1.1.0
 
-- Pas de bouton de fermeture.
 - Pas de cookie.
 - Pas de compte a rebours.
 - Pas de repetition annuelle.

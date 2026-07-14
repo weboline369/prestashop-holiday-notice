@@ -21,16 +21,17 @@ class WebolineHolidayNotice extends Module
         'displayNavFullWidth',
         'displayBanner',
         'displayTop',
+        'displayFooter',
         'displayHeader',
     ];
 
-    private bool $noticeRendered = false;
+    private bool $modalRendered = false;
 
     public function __construct()
     {
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.1';
+        $this->version = '1.1.0';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -74,7 +75,7 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayNavFullWidth(array $params): string
     {
-        return $this->renderNotice();
+        return '';
     }
 
     /**
@@ -84,7 +85,7 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayBanner(array $params): string
     {
-        return $this->renderNotice();
+        return '';
     }
 
     /**
@@ -94,7 +95,15 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayTop(array $params): string
     {
-        return $this->renderNotice();
+        return '';
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function hookDisplayFooter(array $params): string
+    {
+        return $this->renderModal();
     }
 
     /**
@@ -102,7 +111,7 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayHeader(array $params): void
     {
-        if (!$this->shouldDisplayNotice()) {
+        if (!$this->shouldDisplayModal()) {
             return;
         }
 
@@ -115,6 +124,19 @@ class WebolineHolidayNotice extends Module
             'modules/' . $this->name . '/views/css/front.css',
             [
                 'media' => 'all',
+                'priority' => 150,
+            ]
+        );
+
+        if (!method_exists($this->context->controller, 'registerJavascript')) {
+            return;
+        }
+
+        $this->context->controller->registerJavascript(
+            'module-' . $this->name . '-front',
+            'modules/' . $this->name . '/views/js/front.js',
+            [
+                'position' => 'bottom',
                 'priority' => 150,
             ]
         );
@@ -398,13 +420,37 @@ class WebolineHolidayNotice extends Module
         return $now >= $startAt && $now <= $endAt;
     }
 
-    private function renderNotice(): string
+    private function shouldDisplayModal(): bool
     {
-        if ($this->noticeRendered || !$this->shouldDisplayNotice()) {
+        return $this->shouldDisplayNotice() && $this->isHomePage();
+    }
+
+    private function isHomePage(): bool
+    {
+        if (!isset($this->context->controller)) {
+            return false;
+        }
+
+        $controller = $this->context->controller;
+
+        if (isset($controller->php_self) && (string) $controller->php_self === 'index') {
+            return true;
+        }
+
+        if (isset($controller->controller_name) && strtolower((string) $controller->controller_name) === 'index') {
+            return true;
+        }
+
+        return strtolower((string) Tools::getValue('controller', '')) === 'index';
+    }
+
+    private function renderModal(): string
+    {
+        if ($this->modalRendered || !$this->shouldDisplayModal()) {
             return '';
         }
 
-        $this->noticeRendered = true;
+        $this->modalRendered = true;
 
         $this->context->smarty->assign([
             'weboline_holiday_message' => (string) Configuration::get(self::CONFIG_MESSAGE),

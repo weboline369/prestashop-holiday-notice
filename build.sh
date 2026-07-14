@@ -3,7 +3,7 @@ set -eu
 
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 MODULE_NAME="webolineholidaynotice"
-VERSION="1.0.1"
+VERSION="1.1.0"
 BUILD_DIR="${REPO_DIR}/build"
 ARCHIVE_PATH="${REPO_DIR}/${MODULE_NAME}-${VERSION}.zip"
 MODULE_DIR="${REPO_DIR}/${MODULE_NAME}"

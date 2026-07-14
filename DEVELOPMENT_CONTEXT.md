@@ -7,21 +7,21 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 - Depot local : `/Volumes/DEV-SSD/GitHub/prestashop-holiday-notice`
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
-- Version actuelle : `1.0.1`
-- Archive actuelle : `webolineholidaynotice-1.0.1.zip`
+- Version actuelle : `1.1.0`
+- Archive actuelle : `webolineholidaynotice-1.1.0.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
 - Depot GitHub : non cree lors de l'initialisation, car `gh` n'etait pas disponible localement.
 
 ## Objectif du module
 
-Afficher automatiquement un bandeau d'information pendant une periode de conges ou de fermeture temporaire sur une boutique PrestaShop 8.2.1.
+Afficher automatiquement une modal d'information pendant une periode de conges ou de fermeture temporaire sur la page d'accueil d'une boutique PrestaShop 8.2.1.
 
 Le module doit rester simple :
 
 - pas d'override ;
 - pas de table SQL ;
 - pas de controleur front-office ;
-- pas de dependance JavaScript ;
+- pas de dependance JavaScript externe ;
 - pas de framework CSS ;
 - stockage uniquement via `Configuration`.
 
@@ -53,9 +53,9 @@ prestashop-holiday-notice/
 
 ## Fonctionnement actuel
 
-- `displayNavFullWidth` rend le bandeau lorsque les conditions sont remplies.
-- `displayBanner` et `displayTop` servent de replis pour les themes qui n'executent pas `displayNavFullWidth`.
-- `displayHeader` charge `views/css/front.css` uniquement si le bandeau doit etre affiche.
+- `displayFooter` rend la modal lorsque les conditions sont remplies et que la page courante est l'accueil.
+- `displayHeader` charge `views/css/front.css` et `views/js/front.js` uniquement si la modal doit etre affichee.
+- `displayNavFullWidth`, `displayBanner` et `displayTop` restent enregistres pour compatibilite historique mais ne rendent plus de contenu en 1.1.0.
 - `shouldDisplayNotice()` centralise la logique d'affichage.
 - Les dates sont lues avec le fuseau horaire `PS_TIMEZONE`.
 - Les couleurs sont acceptees uniquement au format `#RRGGBB`.
@@ -65,8 +65,8 @@ prestashop-holiday-notice/
 ## Points sensibles a conserver
 
 - Ne pas utiliser de cache Smarty pour le bandeau : il depend de l'heure courante.
-- Ne pas rendre de balisage visible hors periode.
-- Ne pas retourner le bandeau depuis `displayHeader`.
+- Ne pas rendre de balisage visible hors periode ou hors page d'accueil.
+- Ne pas retourner de contenu depuis `displayHeader`.
 - Ne pas enregistrer partiellement la configuration si une valeur est invalide.
 - Ne pas ajouter d'appel externe, de telemetrie ou de script distant.
 - Ne pas versionner `vendor/`, `build/` ou les archives ZIP.
@@ -78,7 +78,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.0.1.zip
+unzip -l webolineholidaynotice-1.1.0.zip
 git status
 ```
 
@@ -137,3 +137,4 @@ A faire sur une boutique de test PrestaShop 8.2.1 :
 - Creation du commit initial.
 - Ajout de ce fichier de contexte et de `AGENTS.md`.
 - Correctif 1.0.1 prepare pour ajouter `displayBanner` et `displayTop` comme hooks de repli front-office.
+- Evolution 1.1.0 : remplacement du bandeau par une modal responsive sur la page d'accueil avec bouton `J'ai compris`.

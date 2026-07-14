@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0] - 2026-07-14
+
+- Remplacement de l'affichage en bandeau par une modal responsive sur la page d'accueil.
+- Ajout d'un bouton `J'ai compris` pour fermer la modal et poursuivre la navigation.
+- Chargement conditionnel d'un JavaScript local sans dependance externe.
+- Ajout du hook `displayFooter` pour rendre la modal en bas du document.
+
 ## [1.0.1] - 2026-07-14
 
 - Ajout des hooks de repli `displayBanner` et `displayTop` pour les themes qui n'executent pas `displayNavFullWidth`.
