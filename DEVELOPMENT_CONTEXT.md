@@ -7,8 +7,8 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 - Depot local : `/Volumes/DEV-SSD/GitHub/prestashop-holiday-notice`
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
-- Version actuelle : `1.1.1`
-- Archive actuelle : `webolineholidaynotice-1.1.1.zip`
+- Version actuelle : `1.2.0`
+- Archive actuelle : `webolineholidaynotice-1.2.0.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
 - Depot GitHub : non cree lors de l'initialisation, car `gh` n'etait pas disponible localement.
 
@@ -55,6 +55,7 @@ prestashop-holiday-notice/
 
 - `displayFooter` rend la modal lorsque les conditions sont remplies et que la page courante est l'accueil.
 - `displayHeader` charge `views/css/front.css` et `views/js/front.js` pendant la periode active, afin d'eviter un rendu non stylise si la detection d'accueil est trop tardive dans certains themes.
+- La modal affiche la periode configuree sous forme `Du JJ/MM/AAAA HH:MM au JJ/MM/AAAA HH:MM`.
 - `displayNavFullWidth`, `displayBanner` et `displayTop` restent enregistres pour compatibilite historique mais ne rendent plus de contenu en 1.1.0.
 - `shouldDisplayNotice()` centralise la logique d'affichage.
 - Les dates sont lues avec le fuseau horaire `PS_TIMEZONE`.
@@ -78,7 +79,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.1.1.zip
+unzip -l webolineholidaynotice-1.2.0.zip
 git status
 ```
 
@@ -140,3 +141,4 @@ A faire sur une boutique de test PrestaShop 8.2.1 :
 - Evolution 1.1.0 : remplacement du bandeau par une modal responsive sur la page d'accueil avec bouton `J'ai compris`.
 - Passe de commentaires ajoutee pour expliquer le code en deux niveaux : intention generale et point de vigilance pour un dev junior.
 - Correctif 1.1.1 : assets front charges plus fiablement pendant la periode active et fermeture memorisee avec sessionStorage.
+- Evolution 1.2.0 : ajout de l'affichage de la periode de conges dans la modal.

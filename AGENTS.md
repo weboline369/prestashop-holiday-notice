@@ -42,7 +42,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.1.1.zip
+unzip -l webolineholidaynotice-1.2.0.zip
 git status
 ```
 
@@ -59,7 +59,7 @@ Le script officiel est :
 Il doit produire :
 
 ```text
-webolineholidaynotice-1.1.1.zip
+webolineholidaynotice-1.2.0.zip
 ```
 
 Ne pas inclure dans l'archive :

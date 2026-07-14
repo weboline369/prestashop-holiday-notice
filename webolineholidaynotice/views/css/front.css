@@ -74,6 +74,20 @@
   font-weight: 700;
 }
 
+.weboline-holiday-modal__period {
+  /* Niveau 1 : affiche la periode configuree juste sous le titre. */
+  /* Niveau 2 : couleur et bordure restent liees a la couleur BO pour garder la coherence visuelle. */
+  display: inline-block;
+  margin: 0 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .weboline-holiday-modal__content {
   color: inherit;
   font-size: 1rem;

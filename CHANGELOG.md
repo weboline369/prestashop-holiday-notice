@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-07-14
+
+- Ajout de l'affichage de la periode de conges dans la modal.
+- Format d'affichage ajoute : `Du JJ/MM/AAAA HH:MM au JJ/MM/AAAA HH:MM`.
+
 ## [1.1.1] - 2026-07-14
 
 - Chargement plus fiable des assets front pendant la periode active pour eviter un rendu non stylise dans le footer.

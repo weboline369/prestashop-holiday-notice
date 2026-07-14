@@ -15,6 +15,9 @@
         <h2 class="weboline-holiday-modal__title" id="weboline-holiday-modal-title">
             {l s='Information congés' mod='webolineholidaynotice'}
         </h2>
+        <p class="weboline-holiday-modal__period">
+            {l s='Du' mod='webolineholidaynotice'} {$weboline_holiday_start_at|escape:'html':'UTF-8'} {l s='au' mod='webolineholidaynotice'} {$weboline_holiday_end_at|escape:'html':'UTF-8'}
+        </p>
         <div class="weboline-holiday-modal__content" id="weboline-holiday-modal-content">
             {$weboline_holiday_message nofilter}
         </div>

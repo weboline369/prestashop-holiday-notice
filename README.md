@@ -25,6 +25,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 - Couleur de texte configurable au format `#RRGGBB`.
 - Affichage uniquement pendant la periode configuree.
 - Modal moderne et responsive sur la page d'accueil.
+- Affichage de la periode de conges configuree.
 - Bouton `J'ai compris` pour fermer la modal et poursuivre la vente en ligne.
 - Chargement CSS et JavaScript local uniquement lorsque la modal doit etre affichee.
 
@@ -36,7 +37,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Installation par ZIP
 
-1. Generer ou recuperer l'archive `webolineholidaynotice-1.1.1.zip`.
+1. Generer ou recuperer l'archive `webolineholidaynotice-1.2.0.zip`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -108,6 +109,7 @@ En dehors de la periode configuree, le module ne genere aucun balisage visible.
 - Verifier que la modal est absente lorsque le module est desactive.
 - Verifier que la modal est absente avant la date de debut.
 - Verifier que la modal est presente entre les deux dates.
+- Verifier que la periode de conges affichee correspond aux dates configurees.
 - Verifier que la modal est presente exactement a la date de debut.
 - Verifier que la modal est presente exactement a la date de fin.
 - Verifier que la modal est absente apres la date de fin.
@@ -140,7 +142,7 @@ Depuis la racine du depot :
 Le script produit :
 
 ```text
-webolineholidaynotice-1.1.1.zip
+webolineholidaynotice-1.2.0.zip
 ```
 
 Le dossier `vendor/` et les fichiers de developpement ne sont pas inclus dans l'archive du module.
@@ -155,7 +157,7 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.1.1
+## Limitations de la version 1.2.0
 
 - Pas de cookie.
 - Pas de compte a rebours.

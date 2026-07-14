@@ -38,7 +38,7 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.1';
+        $this->version = '1.2.0';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -510,6 +510,8 @@ class WebolineHolidayNotice extends Module
 
         $this->context->smarty->assign([
             'weboline_holiday_message' => (string) Configuration::get(self::CONFIG_MESSAGE),
+            'weboline_holiday_start_at' => $this->getFormattedDisplayDate((string) Configuration::get(self::CONFIG_START_AT)),
+            'weboline_holiday_end_at' => $this->getFormattedDisplayDate((string) Configuration::get(self::CONFIG_END_AT)),
             'weboline_holiday_background_color' => $this->getConfiguredColor(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR),
             'weboline_holiday_text_color' => $this->getConfiguredColor(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR),
             'weboline_holiday_session_key' => $this->getModalSessionKey(),
@@ -584,6 +586,19 @@ class WebolineHolidayNotice extends Module
         }
 
         return $value;
+    }
+
+    private function getFormattedDisplayDate(string $value): string
+    {
+        // Niveau 1 : format lisible pour la periode affichee dans la modal.
+        // Niveau 2 : on repart du parseur strict pour ne jamais afficher une date invalide.
+        $date = $this->createDateTime($value);
+
+        if (!$date instanceof DateTimeImmutable) {
+            return '';
+        }
+
+        return $date->format('d/m/Y H:i');
     }
 
     private function getDefaultMessage(): string
