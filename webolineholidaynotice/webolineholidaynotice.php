@@ -17,12 +17,20 @@ class WebolineHolidayNotice extends Module
     private const DEFAULT_BACKGROUND_COLOR = '#FFFFFF';
     private const DEFAULT_TEXT_COLOR = '#4BB3FD';
     private const DATE_FORMAT = 'Y-m-d H:i:s';
+    private const DISPLAY_HOOKS = [
+        'displayNavFullWidth',
+        'displayBanner',
+        'displayTop',
+        'displayHeader',
+    ];
+
+    private bool $noticeRendered = false;
 
     public function __construct()
     {
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '1.0.1';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -40,8 +48,7 @@ class WebolineHolidayNotice extends Module
     public function install(): bool
     {
         return parent::install()
-            && $this->registerHook('displayNavFullWidth')
-            && $this->registerHook('displayHeader')
+            && $this->registerDisplayHooks()
             && $this->installConfiguration();
     }
 
@@ -53,6 +60,7 @@ class WebolineHolidayNotice extends Module
     public function getContent(): string
     {
         $output = '';
+        $output .= $this->ensureDisplayHooksAreRegistered();
 
         if (Tools::isSubmit('submitWebolineHolidayNotice')) {
             $output .= $this->processConfigurationForm();
@@ -66,17 +74,27 @@ class WebolineHolidayNotice extends Module
      */
     public function hookDisplayNavFullWidth(array $params): string
     {
-        if (!$this->shouldDisplayNotice()) {
-            return '';
-        }
+        return $this->renderNotice();
+    }
 
-        $this->context->smarty->assign([
-            'weboline_holiday_message' => (string) Configuration::get(self::CONFIG_MESSAGE),
-            'weboline_holiday_background_color' => $this->getConfiguredColor(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR),
-            'weboline_holiday_text_color' => $this->getConfiguredColor(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR),
-        ]);
+    /**
+     * Fallback hook for themes that do not execute displayNavFullWidth.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function hookDisplayBanner(array $params): string
+    {
+        return $this->renderNotice();
+    }
 
-        return $this->fetch('module:' . $this->name . '/views/templates/hook/holiday-notice.tpl');
+    /**
+     * Fallback hook for themes that do not execute displayNavFullWidth or displayBanner.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function hookDisplayTop(array $params): string
+    {
+        return $this->renderNotice();
     }
 
     /**
@@ -110,6 +128,43 @@ class WebolineHolidayNotice extends Module
             && Configuration::updateValue(self::CONFIG_MESSAGE, $this->getDefaultMessage(), true)
             && Configuration::updateValue(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR)
             && Configuration::updateValue(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR);
+    }
+
+    private function registerDisplayHooks(): bool
+    {
+        foreach (self::DISPLAY_HOOKS as $hookName) {
+            if (!$this->registerHook($hookName)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function ensureDisplayHooksAreRegistered(): string
+    {
+        $registeredMissingHook = false;
+
+        foreach (self::DISPLAY_HOOKS as $hookName) {
+            if ($this->isRegisteredInHook($hookName)) {
+                continue;
+            }
+
+            if (!$this->registerHook($hookName)) {
+                return $this->displayError(sprintf(
+                    $this->l('Impossible d\'enregistrer le hook %s.'),
+                    $hookName
+                ));
+            }
+
+            $registeredMissingHook = true;
+        }
+
+        if (!$registeredMissingHook) {
+            return '';
+        }
+
+        return $this->displayConfirmation($this->l('Les hooks front-office manquants ont été enregistrés.'));
     }
 
     private function deleteConfiguration(): bool
@@ -341,6 +396,23 @@ class WebolineHolidayNotice extends Module
         $now = new DateTimeImmutable('now', $this->getShopTimeZone());
 
         return $now >= $startAt && $now <= $endAt;
+    }
+
+    private function renderNotice(): string
+    {
+        if ($this->noticeRendered || !$this->shouldDisplayNotice()) {
+            return '';
+        }
+
+        $this->noticeRendered = true;
+
+        $this->context->smarty->assign([
+            'weboline_holiday_message' => (string) Configuration::get(self::CONFIG_MESSAGE),
+            'weboline_holiday_background_color' => $this->getConfiguredColor(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR),
+            'weboline_holiday_text_color' => $this->getConfiguredColor(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR),
+        ]);
+
+        return $this->fetch('module:' . $this->name . '/views/templates/hook/holiday-notice.tpl');
     }
 
     private function createDateTime(string $value): ?DateTimeImmutable

@@ -7,8 +7,8 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 - Depot local : `/Volumes/DEV-SSD/GitHub/prestashop-holiday-notice`
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
-- Version actuelle : `1.0.0`
-- Archive actuelle : `webolineholidaynotice-1.0.0.zip`
+- Version actuelle : `1.0.1`
+- Archive actuelle : `webolineholidaynotice-1.0.1.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
 - Depot GitHub : non cree lors de l'initialisation, car `gh` n'etait pas disponible localement.
 
@@ -54,6 +54,7 @@ prestashop-holiday-notice/
 ## Fonctionnement actuel
 
 - `displayNavFullWidth` rend le bandeau lorsque les conditions sont remplies.
+- `displayBanner` et `displayTop` servent de replis pour les themes qui n'executent pas `displayNavFullWidth`.
 - `displayHeader` charge `views/css/front.css` uniquement si le bandeau doit etre affiche.
 - `shouldDisplayNotice()` centralise la logique d'affichage.
 - Les dates sont lues avec le fuseau horaire `PS_TIMEZONE`.
@@ -77,7 +78,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.0.0.zip
+unzip -l webolineholidaynotice-1.0.1.zip
 git status
 ```
 
@@ -100,7 +101,7 @@ rtk proxy <commande>
 - Lint PHP sur tous les fichiers `.php` du module : OK.
 - `composer validate --strict` : OK.
 - `./build.sh` : OK.
-- `unzip -l webolineholidaynotice-1.0.0.zip` : archive OK, dossier racine `webolineholidaynotice/`.
+- `unzip -l webolineholidaynotice-1.0.0.zip` : archive initiale OK, dossier racine `webolineholidaynotice/`.
 - Recherche `TODO|FIXME` : aucune occurrence.
 - Recherche URL externe : aucune occurrence.
 - Recherche scripts distants / secrets : aucune occurrence.
@@ -135,4 +136,4 @@ A faire sur une boutique de test PrestaShop 8.2.1 :
 - Creation du build ZIP installable.
 - Creation du commit initial.
 - Ajout de ce fichier de contexte et de `AGENTS.md`.
-
+- Correctif 1.0.1 prepare pour ajouter `displayBanner` et `displayTop` comme hooks de repli front-office.

@@ -3,12 +3,12 @@ set -eu
 
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 MODULE_NAME="webolineholidaynotice"
-VERSION="1.0.0"
+VERSION="1.0.1"
 BUILD_DIR="${REPO_DIR}/build"
 ARCHIVE_PATH="${REPO_DIR}/${MODULE_NAME}-${VERSION}.zip"
 MODULE_DIR="${REPO_DIR}/${MODULE_NAME}"
 
-rm -f "$ARCHIVE_PATH"
+rm -f "$REPO_DIR/${MODULE_NAME}-"*.zip
 
 if [ ! -d "$MODULE_DIR" ]; then
     echo "Erreur: dossier module introuvable: $MODULE_DIR" >&2
@@ -35,4 +35,3 @@ if [ ! -f "$ARCHIVE_PATH" ]; then
 fi
 
 echo "$ARCHIVE_PATH"
-
