@@ -1,0 +1,44 @@
+.weboline-holiday-notice {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--weboline-holiday-background-color, #ffffff);
+  color: var(--weboline-holiday-text-color, #4bb3fd);
+  overflow-wrap: anywhere;
+}
+
+.weboline-holiday-notice__content {
+  box-sizing: border-box;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0.875rem 1rem;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.weboline-holiday-notice__content p {
+  margin: 0.25rem 0;
+}
+
+.weboline-holiday-notice__content p:first-child {
+  margin-top: 0;
+}
+
+.weboline-holiday-notice__content p:last-child {
+  margin-bottom: 0;
+}
+
+.weboline-holiday-notice__content a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 767px) {
+  .weboline-holiday-notice__content {
+    padding: 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+

@@ -1,0 +1,35 @@
+parameters:
+    level: 5
+    paths:
+        - webolineholidaynotice
+    scanFiles:
+        - webolineholidaynotice/webolineholidaynotice.php
+    excludePaths:
+        analyse:
+            - webolineholidaynotice/index.php
+            - webolineholidaynotice/**/index.php
+    universalObjectCratesClasses:
+        - Context
+        - Controller
+        - FrontController
+        - HelperForm
+        - Language
+        - Link
+        - Smarty
+    ignoreErrors:
+        -
+            message: '#Class (Module|Configuration|Tools|Validate|Context|HelperForm|Language|Shop|Tab|Media|PrestaShopException|FrontController|Controller) not found#'
+            path: webolineholidaynotice/webolineholidaynotice.php
+        -
+            message: '#Access to constant .* on an unknown class#'
+            path: webolineholidaynotice/webolineholidaynotice.php
+        -
+            message: '#Call to static method .* on an unknown class#'
+            path: webolineholidaynotice/webolineholidaynotice.php
+        -
+            message: '#Call to method .* on an unknown class#'
+            path: webolineholidaynotice/webolineholidaynotice.php
+        -
+            message: '#Property .* not found#'
+            path: webolineholidaynotice/webolineholidaynotice.php
+
