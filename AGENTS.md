@@ -42,7 +42,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.1.0.zip
+unzip -l webolineholidaynotice-1.1.1.zip
 git status
 ```
 
@@ -59,7 +59,7 @@ Le script officiel est :
 Il doit produire :
 
 ```text
-webolineholidaynotice-1.1.0.zip
+webolineholidaynotice-1.1.1.zip
 ```
 
 Ne pas inclure dans l'archive :
@@ -80,3 +80,5 @@ Mettre a jour `DEVELOPMENT_CONTEXT.md` a chaque evolution significative :
 - nouvelle limite connue ;
 - nouvelle commande de controle ;
 - resultat important de test sur boutique.
+
+Mettre a jour `README.md` a chaque evolution significative.s

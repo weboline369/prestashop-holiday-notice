@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] - 2026-07-14
+
+- Chargement plus fiable des assets front pendant la periode active pour eviter un rendu non stylise dans le footer.
+- Ajout d'une memorisation de fermeture par session avec `sessionStorage`.
+- Conservation du rendu HTML uniquement sur la page d'accueil.
+
 ## [1.1.0] - 2026-07-14
 
 - Remplacement de l'affichage en bandeau par une modal responsive sur la page d'accueil.

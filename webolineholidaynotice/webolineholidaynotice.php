@@ -38,7 +38,7 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.0';
+        $this->version = '1.1.1';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -132,8 +132,8 @@ class WebolineHolidayNotice extends Module
     public function hookDisplayHeader(array $params): void
     {
         // Niveau 1 : displayHeader sert uniquement a charger CSS/JS.
-        // Niveau 2 : ne jamais retourner la modal ici, ce hook appartient a la zone <head>.
-        if (!$this->shouldDisplayModal()) {
+        // Niveau 2 : les assets sont charges pendant la periode active ; le HTML reste limite a l'accueil dans renderModal().
+        if (!$this->shouldDisplayNotice()) {
             return;
         }
 
@@ -512,6 +512,7 @@ class WebolineHolidayNotice extends Module
             'weboline_holiday_message' => (string) Configuration::get(self::CONFIG_MESSAGE),
             'weboline_holiday_background_color' => $this->getConfiguredColor(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR),
             'weboline_holiday_text_color' => $this->getConfiguredColor(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR),
+            'weboline_holiday_session_key' => $this->getModalSessionKey(),
         ]);
 
         return $this->fetch('module:' . $this->name . '/views/templates/hook/holiday-notice.tpl');
@@ -588,6 +589,17 @@ class WebolineHolidayNotice extends Module
     private function getDefaultMessage(): string
     {
         return 'Congés d\'été : les commandes restent possibles pendant notre fermeture. Leur traitement reprendra à partir de la date indiquée.';
+    }
+
+    private function getModalSessionKey(): string
+    {
+        // Niveau 1 : cle sessionStorage utilisee par le JS pour ne pas rouvrir la modal dans la session.
+        // Niveau 2 : le hash change si la periode ou le message change, ce qui permet de revoir une nouvelle annonce.
+        return 'webolineholidaynotice_' . md5(implode('|', [
+            (string) Configuration::get(self::CONFIG_START_AT),
+            (string) Configuration::get(self::CONFIG_END_AT),
+            (string) Configuration::get(self::CONFIG_MESSAGE),
+        ]));
     }
 
     private function sanitizeMessage(string $message): string

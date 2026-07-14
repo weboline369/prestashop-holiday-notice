@@ -36,7 +36,7 @@ le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Installation par ZIP
 
-1. Generer ou recuperer l'archive `webolineholidaynotice-1.1.0.zip`.
+1. Generer ou recuperer l'archive `webolineholidaynotice-1.1.1.zip`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -115,6 +115,9 @@ En dehors de la periode configuree, le module ne genere aucun balisage visible.
 - Verifier que la modal est absente sur une page produit.
 - Verifier que la modal est absente sur le panier.
 - Verifier que le bouton `J'ai compris` ferme la modal.
+- Verifier que le clic sur le fond sombre ferme la modal.
+- Verifier que la touche `Escape` ferme la modal.
+- Verifier que la modal reste fermee pendant la session apres fermeture.
 - Verifier l'affichage sur mobile.
 - Verifier l'affichage correct d'un message avec accents.
 - Verifier que le HTML autorise est affiche.
@@ -137,7 +140,7 @@ Depuis la racine du depot :
 Le script produit :
 
 ```text
-webolineholidaynotice-1.1.0.zip
+webolineholidaynotice-1.1.1.zip
 ```
 
 Le dossier `vendor/` et les fichiers de developpement ne sont pas inclus dans l'archive du module.
@@ -152,7 +155,7 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.1.0
+## Limitations de la version 1.1.1
 
 - Pas de cookie.
 - Pas de compte a rebours.
