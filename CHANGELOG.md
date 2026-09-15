@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0] - 2026-09-15
+
+- Publication d'un flux public `notice.json` a la racine du dossier du module, regenere a chaque enregistrement de la configuration.
+- Contenu du flux : activation, dates de debut et de fin, message assaini, couleurs, fuseau horaire de la boutique. Donnees deja publiques, aucun secret.
+- Ecriture atomique (fichier temporaire + renommage) pour qu'aucun consommateur ne lise un JSON partiellement ecrit.
+- Ajout d'un `.htaccess` dedie au dossier du module : en-tete `Access-Control-Allow-Origin: *` et `Cache-Control: no-store` sur `notice.json` uniquement.
+- Regeneration automatique du flux et du `.htaccess` a l'installation et a l'ouverture de la page de configuration (self-healing apres mise a jour).
+- Suppression du flux et du `.htaccess` du module a la desinstallation.
+- Usage prevu : consommation du flux par des sites statiques Bootstrap Studio et par une tache planifiee alwaysdata pour piloter les repondeurs automatiques (mode pull, aucun appel externe depuis le module).
+
 ## [1.2.0] - 2026-07-14
 
 - Ajout de l'affichage de la periode de conges dans la modal.

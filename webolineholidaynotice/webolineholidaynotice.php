@@ -20,6 +20,12 @@ class WebolineHolidayNotice extends Module
     private const DEFAULT_TEXT_COLOR = '#4BB3FD';
     private const DATE_FORMAT = 'Y-m-d H:i:s';
 
+    // Niveau 1 : diffusion de l'etat du module vers des sites distants (mode pull).
+    // Niveau 2 : notice.json est un fichier statique public, les consommateurs viennent le chercher ; le module n'effectue jamais d'appel externe.
+    private const NOTICE_FEED_FILENAME = 'notice.json';
+    private const NOTICE_FEED_FORMAT = '1';
+    private const NOTICE_FEED_MAX_MESSAGE_LENGTH = 10000;
+
     // Niveau 1 : hooks que le module doit connaitre.
     // Niveau 2 : displayFooter rend la modal, displayHeader charge les assets, les autres restent pour compatibilite historique.
     private const DISPLAY_HOOKS = [
@@ -38,7 +44,7 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.2.0';
+        $this->version = '1.3.0';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -59,7 +65,8 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : si une etape echoue, PrestaShop recoit false et annule l'installation.
         return parent::install()
             && $this->registerDisplayHooks()
-            && $this->installConfiguration();
+            && $this->installConfiguration()
+            && $this->seedPublicNotice();
     }
 
     public function uninstall(): bool
@@ -74,6 +81,10 @@ class WebolineHolidayNotice extends Module
         // Niveau 1 : utile apres une mise a jour du module deja installe.
         // Niveau 2 : si un nouveau hook a ete ajoute dans une version, on l'enregistre en ouvrant la configuration.
         $output .= $this->ensureDisplayHooksAreRegistered();
+
+        // Niveau 1 : reparation douce du flux public pour les boutiques migrees depuis une version anterieure.
+        // Niveau 2 : si notice.json est absent ou desynchronise, il est regenere a l'ouverture de la page de configuration.
+        $output .= $this->ensurePublicNoticeIsUpToDate();
 
         if (Tools::isSubmit('submitWebolineHolidayNotice')) {
             $output .= $this->processConfigurationForm();
@@ -223,6 +234,8 @@ class WebolineHolidayNotice extends Module
     {
         // Niveau 1 : nettoyage a la desinstallation.
         // Niveau 2 : aucune table SQL n'existe, seules les cles Configuration sont supprimees.
+        $this->deletePublicNoticeFile();
+
         return Configuration::deleteByName(self::CONFIG_ENABLED)
             && Configuration::deleteByName(self::CONFIG_START_AT)
             && Configuration::deleteByName(self::CONFIG_END_AT)
@@ -244,6 +257,12 @@ class WebolineHolidayNotice extends Module
 
         if (!$this->saveConfigurationValues($values)) {
             return $this->displayError($this->l('Une erreur est survenue pendant l\'enregistrement de la configuration.'));
+        }
+
+        // Niveau 1 : le flux public doit toujours reflechir la configuration enregistree.
+        // Niveau 2 : si l'ecriture du fichier echoue, le marchand est averti mais la configuration reste valide.
+        if (!$this->publishPublicNotice()) {
+            return $this->displayError($this->l('La configuration a été enregistrée, mais la mise à jour du flux public a échoué. Vérifiez les permissions du dossier du module.'));
         }
 
         return $this->displayConfirmation($this->l('Paramètres mis à jour.'));
@@ -615,6 +634,174 @@ class WebolineHolidayNotice extends Module
             (string) Configuration::get(self::CONFIG_END_AT),
             (string) Configuration::get(self::CONFIG_MESSAGE),
         ]));
+    }
+
+    private function seedPublicNotice(): bool
+    {
+        // Niveau 1 : creation du fichier htaccess et du flux initial a l'installation.
+        // Niveau 2 : si le fichier est deja present, publishPublicNotice() le regenere simplement.
+        if (!$this->installPublicNoticeHtaccess()) {
+            return false;
+        }
+
+        return $this->publishPublicNotice();
+    }
+
+    private function installPublicNoticeHtaccess(): bool
+    {
+        // Niveau 1 : le htaccess ajoute l'en-tete CORS uniquement sur notice.json.
+        // Niveau 2 : FilesMatch limite la portee au flux public, le reste du dossier du module garde le comportement Apache du repertoire modules/.
+        $htaccessPath = $this->getLocalPath() . '.htaccess';
+
+        if (file_exists($htaccessPath)) {
+            return true;
+        }
+
+        $content = '<IfModule mod_headers.c>' . PHP_EOL
+            . '    <FilesMatch "^(notice\.json)$">' . PHP_EOL
+            . '        Header set Access-Control-Allow-Origin "*"' . PHP_EOL
+            . '        Header set Cache-Control "no-store"' . PHP_EOL
+            . '    </FilesMatch>' . PHP_EOL
+            . '</IfModule>' . PHP_EOL;
+
+        return file_put_contents($htaccessPath, $content) !== false;
+    }
+
+    private function ensurePublicNoticeIsUpToDate(): string
+    {
+        // Niveau 1 : self-healing apres une montee de version du module.
+        // Niveau 2 : un flux absent ou desynchronise est regenere sans attendre une sauvegarde manuelle du formulaire.
+        if ($this->isPublicNoticeUpToDate()) {
+            return '';
+        }
+
+        if (!$this->installPublicNoticeHtaccess() || !$this->publishPublicNotice()) {
+            return $this->displayError($this->l('La mise à jour du flux public a échoué. Vérifiez les permissions du dossier du module.'));
+        }
+
+        return $this->displayConfirmation($this->l('Le flux public notice.json a été régénéré.'));
+    }
+
+    private function isPublicNoticeUpToDate(): bool
+    {
+        $feedPath = $this->getLocalPath() . self::NOTICE_FEED_FILENAME;
+
+        if (!is_file($feedPath)) {
+            return false;
+        }
+
+        $payload = @file_get_contents($feedPath);
+
+        if (!is_string($payload) || $payload === '') {
+            return false;
+        }
+
+        $decoded = json_decode($payload, true);
+
+        if (!is_array($decoded) || ($decoded['format'] ?? null) !== self::NOTICE_FEED_FORMAT) {
+            return false;
+        }
+
+        $expected = $this->buildPublicNoticePayload();
+
+        // Niveau 1 : generated_at change a chaque generation et ne doit pas declencher une regeneration.
+        // Niveau 2 : seule la donnee metier compte pour la comparaison, pas l'horodatage d'ecriture.
+        unset($decoded['generated_at'], $expected['generated_at']);
+
+        return $decoded === $expected;
+    }
+
+    private function publishPublicNotice(): bool
+    {
+        // Niveau 1 : ecriture atomique du flux public a la racine du dossier du module.
+        // Niveau 2 : on ecrit dans un fichier temporaire puis on renomme, afin que les consommateurs ne lisent jamais un JSON partiellement ecrit.
+        $payload = json_encode(
+            $this->buildPublicNoticePayload(),
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+
+        if ($payload === false) {
+            return false;
+        }
+
+        $feedPath = $this->getLocalPath() . self::NOTICE_FEED_FILENAME;
+        $temporaryPath = $feedPath . '.tmp';
+
+        if (file_put_contents($temporaryPath, $payload . PHP_EOL) === false) {
+            return false;
+        }
+
+        if (!rename($temporaryPath, $feedPath)) {
+            unlink($temporaryPath);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildPublicNoticePayload(): array
+    {
+        // Niveau 1 : donnees deja publiques sur la page d'accueil, aucune donnee client ni secret.
+        // Niveau 2 : la comparaison avec l'heure courante reste a la charge du consommateur, comme pour shouldDisplayNotice().
+        return [
+            'format' => self::NOTICE_FEED_FORMAT,
+            'module' => $this->name,
+            'version' => (string) $this->version,
+            'enabled' => (bool) Configuration::get(self::CONFIG_ENABLED),
+            'start_at' => (string) Configuration::get(self::CONFIG_START_AT),
+            'end_at' => (string) Configuration::get(self::CONFIG_END_AT),
+            'message' => mb_substr((string) Configuration::get(self::CONFIG_MESSAGE), 0, self::NOTICE_FEED_MAX_MESSAGE_LENGTH),
+            'background_color' => $this->getConfiguredColor(self::CONFIG_BACKGROUND_COLOR, self::DEFAULT_BACKGROUND_COLOR),
+            'text_color' => $this->getConfiguredColor(self::CONFIG_TEXT_COLOR, self::DEFAULT_TEXT_COLOR),
+            'timezone' => $this->getShopTimeZone()->getName(),
+            'generated_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM),
+        ];
+    }
+
+    private function deletePublicNoticeFile(): bool
+    {
+        // Niveau 1 : nettoyage du flux public a la desinstallation.
+        // Niveau 2 : le htaccess est conserve s'il ne date pas du module ; un fichier non supprime n'echoue pas la desinstallation, un flux residuel ne revele rien de neuf.
+        $removed = true;
+
+        $feedPath = $this->getLocalPath() . self::NOTICE_FEED_FILENAME;
+
+        if (is_file($feedPath) && !unlink($feedPath)) {
+            $removed = false;
+        }
+
+        $htaccessPath = $this->getLocalPath() . '.htaccess';
+
+        if (is_file($htaccessPath)) {
+            $htaccessContent = (string) file_get_contents($htaccessPath);
+
+            if (strpos($htaccessContent, self::NOTICE_FEED_FILENAME) !== false && !unlink($htaccessPath)) {
+                $removed = false;
+            }
+        }
+
+        return $removed;
+    }
+
+    private function getLocalPath(): string
+    {
+        // Niveau 1 : chemin disque du dossier du module avec separateur final.
+        // Niveau 2 : local_path est fourni par le coeur ; le fallback evite tout appel si le contexte n'est pas encore initialise.
+        $localPath = (string) $this->local_path;
+
+        if ($localPath !== '') {
+            return $localPath;
+        }
+
+        // Niveau 1 : ? ? ne protege pas d'une constante non definie en PHP 8, d'ou le test defined().
+        // Niveau 2 : si le contexte n'est pas initialise, le chemin reste le meilleur effort possible.
+        $moduleDir = defined('_PS_MODULE_DIR_') ? (string) _PS_MODULE_DIR_ : '';
+
+        return rtrim($moduleDir . $this->name, '/') . '/';
     }
 
     private function sanitizeMessage(string $message): string

@@ -11,10 +11,32 @@ La version installable du module est disponible dans les releases GitHub du proj
 Telechargez l'archive :
 
 ```text
-webolineholidaynotice-1.2.0.zip
+webolineholidaynotice-1.3.0.zip
 ```
 
 Puis installez-la depuis le gestionnaire de modules PrestaShop.
+
+## Flux public notice.json (1.3.0)
+
+A chaque enregistrement de la configuration, le module publie un fichier statique :
+
+```text
+/modules/webolineholidaynotice/notice.json
+```
+
+Ce flux permet de diffuser l'avis de conges vers des sites externes sans exposer PrestaShop :
+
+- contenu limite aux donnees deja publiques : activation, dates de debut et de fin, message assaini, couleurs, fuseau horaire de la boutique ;
+- aucune logique d'heure dans le flux : chaque consommateur compare avec sa propre horloge ;
+- le module n'effectue aucun appel externe : les consommateurs viennent chercher le flux (mode pull) ;
+- un `.htaccess` dedie ajoute `Access-Control-Allow-Origin: *` et `Cache-Control: no-store` sur `notice.json` uniquement ;
+- le fichier est regenere a l'installation et a l'ouverture de la page de configuration si absent ou desynchronise ;
+- le flux est supprime a la desinstallation.
+
+Consommateurs prevus :
+
+- sites statiques Bootstrap Studio : un extrait JavaScript vanilla affiche la modal si la periode est active ;
+- tache planifiee alwaysdata : lecture du flux puis pilotage de l'API alwaysdata pour activer ou desactiver les repondeurs automatiques des boites IMAP (`PATCH /v1/mailbox/{id}/`, champs `autoresponder_*`).
 
 ## Compatibilite
 
@@ -49,7 +71,7 @@ Le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Installation par ZIP
 
-1. Telecharger l'archive `webolineholidaynotice-1.2.0.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
+1. Telecharger l'archive `webolineholidaynotice-1.3.0.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -154,10 +176,10 @@ Depuis la racine du depot :
 Le script produit :
 
 ```text
-webolineholidaynotice-1.2.0.zip
+webolineholidaynotice-1.3.0.zip
 ```
 
-Le dossier `vendor/` et les fichiers de developpement ne sont pas inclus dans l'archive du module.
+Le dossier `vendor/`, les fichiers de developpement, ainsi que `notice.json` et `.htaccess` generes a l'execution ne sont pas inclus dans l'archive du module.
 
 ## Cache
 
@@ -169,7 +191,7 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.2.0
+## Limitations de la version 1.3.0
 
 - Pas de cookie.
 - Pas de compte a rebours.
@@ -178,6 +200,7 @@ La desinstallation supprime les cles de configuration creees par le module. Elle
 - Pas de multiboutique avancee.
 - Pas de page Symfony personnalisee.
 - Pas de controleur front-office.
+- Le flux `notice.json` est un fichier statique : il n'est regenere qu'a l'enregistrement de la configuration, a l'installation ou a l'ouverture de la page de configuration.
 
 ## Licence
 

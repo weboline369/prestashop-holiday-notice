@@ -3,7 +3,7 @@ set -eu
 
 REPO_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 MODULE_NAME="webolineholidaynotice"
-VERSION="1.2.0"
+VERSION="1.3.0"
 BUILD_DIR="${REPO_DIR}/build"
 ARCHIVE_PATH="${REPO_DIR}/${MODULE_NAME}-${VERSION}.zip"
 MODULE_DIR="${REPO_DIR}/${MODULE_NAME}"
@@ -26,7 +26,10 @@ mkdir -p "$BUILD_DIR"
         -x "$MODULE_NAME/vendor/*" \
         -x "$MODULE_NAME/build/*" \
         -x "$MODULE_NAME/.idea/*" \
-        -x "$MODULE_NAME/.vscode/*"
+        -x "$MODULE_NAME/.vscode/*" \
+        -x "$MODULE_NAME/notice.json" \
+        -x "$MODULE_NAME/notice.json.tmp" \
+        -x "$MODULE_NAME/.htaccess"
 )
 
 if [ ! -f "$ARCHIVE_PATH" ]; then
