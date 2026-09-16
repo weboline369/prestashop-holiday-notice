@@ -617,7 +617,7 @@ class WebolineHolidayNotice extends Module
             return '';
         }
 
-        return $date->format('d/m/Y H:i');
+        return $date->format('d/m/Y');
     }
 
     private function getDefaultMessage(): string

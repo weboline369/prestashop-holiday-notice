@@ -61,7 +61,7 @@ Fichiers generes a l'execution sur boutique, absents du depot et de l'archive :
 
 - `displayFooter` rend la modal lorsque les conditions sont remplies et que la page courante est l'accueil.
 - `displayHeader` charge `views/css/front.css` et `views/js/front.js` pendant la periode active, afin d'eviter un rendu non stylise si la detection d'accueil est trop tardive dans certains themes.
-- La modal affiche la periode configuree sous forme `Du JJ/MM/AAAA HH:MM au JJ/MM/AAAA HH:MM`.
+- La modal affiche la periode configuree sans les heures sous forme `Du JJ/MM/AAAA au JJ/MM/AAAA inclus`.
 - `displayNavFullWidth`, `displayBanner` et `displayTop` restent enregistres pour compatibilite historique mais ne rendent plus de contenu en 1.1.0.
 - `shouldDisplayNotice()` centralise la logique d'affichage.
 - En 1.3.0, le module publie un flux public `notice.json` a la racine du dossier du module, regenere a chaque enregistrement de la configuration, a l'installation, et a l'ouverture de la page de configuration si absent ou desynchronise.
@@ -180,5 +180,6 @@ Decision d'architecture retenue : mode pull. Le module publie un etat JSON, les 
 - Passe de commentaires ajoutee pour expliquer le code en deux niveaux : intention generale et point de vigilance pour un dev junior.
 - Correctif 1.1.1 : assets front charges plus fiablement pendant la periode active et fermeture memorisee avec sessionStorage.
 - Evolution 1.2.0 : ajout de l'affichage de la periode de conges dans la modal.
+- Ajustement post-1.3.0 : l'affichage front de la periode masque les heures et ajoute `inclus` apres la date de fin ; les heures restent conservees pour la logique d'affichage.
 - Perspective 1.3.0 enregistree : publication d'un flux JSON par le module et pilotage pull des repondeurs alwaysdata pour diffusion vers des sites statiques Bootstrap Studio. Implementation non demarree, en attente de validation.
 - Evolution 1.3.0 (partie 1 uniquement) : publication du flux `notice.json` + `.htaccess` dedie, regeneration sur sauvegarde/installation/ouverture de la page de configuration, suppression a la desinstallation, version passee en 1.3.0, archive excluant les fichiers generes. Les sites Bootstrap Studio et la tache planifiee alwaysdata restent a realiser.

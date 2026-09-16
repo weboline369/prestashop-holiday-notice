@@ -60,6 +60,7 @@ Le code a fait l’objet de contrôles statiques, mais que la validation finale 
 - Affichage uniquement pendant la periode configuree.
 - Modal moderne et responsive sur la page d'accueil.
 - Affichage de la periode de conges configuree.
+- La periode affichee dans la modal masque les heures et indique que la date de fin est incluse.
 - Bouton `J'ai compris` pour fermer la modal et poursuivre la vente en ligne.
 - Chargement CSS et JavaScript local uniquement pendant la periode active.
 
