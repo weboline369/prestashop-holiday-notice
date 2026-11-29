@@ -7,14 +7,14 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 - Depot local : chemin dependant de l'environnement de developpement.
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
-- Version actuelle : `1.3.0`
-- Archive actuelle : `webolineholidaynotice-1.3.0.zip`
+- Version actuelle : `1.3.2`
+- Archive actuelle : `webolineholidaynotice-1.3.2.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
 - Depot GitHub : `weboline369/prestashop-holiday-notice`.
 
 ## Objectif du module
 
-Afficher automatiquement une modal d'information pendant une periode de conges ou de fermeture temporaire sur la page d'accueil d'une boutique PrestaShop 8.2.1.
+Afficher automatiquement une modal d'information pendant une periode de conges ou de fermeture temporaire sur la page d'accueil d'une boutique PrestaShop.
 
 Le module doit rester simple :
 
@@ -27,12 +27,12 @@ Le module doit rester simple :
 
 ## Compatibilite visee
 
-- PrestaShop 8.2.1
-- PHP 8.1 et PHP 8.2
+- PrestaShop 8.2.1 et PrestaShop 9.2.1
+- PHP 8.1 ou supérieur, selon la version de PrestaShop
 - Theme Classic
 - Themes compatibles avec les hooks standards PrestaShop 8
 
-L'environnement de creation local utilisait PHP 8.4.14 pour les controles syntaxiques. La validation finale doit etre faite sur une boutique de test PrestaShop 8.2.1 avec PHP 8.1 ou PHP 8.2.
+La boutique Docker locale PS 9.2.1 utilise PHP 8.5.12. Le chargement, l'activation et la mise a niveau du module ont ete verifies ; le formulaire BO et le rendu FO restent a verifier dans le navigateur.
 
 ## Structure importante
 
@@ -94,7 +94,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.2.0.zip
+unzip -l webolineholidaynotice-1.3.2.zip
 git status
 ```
 
@@ -157,7 +157,7 @@ Cas d'usage : gerer l'avis de conges depuis le back-office PrestaShop, puis diff
 
 Decision d'architecture retenue : mode pull. Le module publie un etat JSON, les consommateurs distants viennent le chercher. Le module n'effectue aucun appel externe, la regle reste respectee.
 
-- Le module publie un fichier statique `notice.json` a la racine du dossier du module, regenere a chaque enregistrement de configuration via `contentUpdate()`.
+- Le module publie un fichier statique `notice.json` a la racine du dossier du module, regenere a chaque enregistrement de configuration depuis `processConfigurationForm()`.
 - Le JSON decrit l'etat publie : activation, date de debut, date de fin, message, couleurs. Il ne contient aucune logique d'heure : la comparaison avec l'heure courante reste a la charge du consommateur.
 - Le contenu publie est volontairement limite aux donnees deja visibles publiquement sur la page d'accueil. Aucune donnee client, aucun secret.
 - Un fichier `.htaccess` dedie au dossier du module ajoute l'en-tete `Access-Control-Allow-Origin: *` pour autoriser la consommation par les autres domaines.
@@ -183,3 +183,5 @@ Decision d'architecture retenue : mode pull. Le module publie un etat JSON, les 
 - Ajustement post-1.3.0 : l'affichage front de la periode masque les heures et ajoute `inclus` apres la date de fin ; les heures restent conservees pour la logique d'affichage.
 - Perspective 1.3.0 enregistree : publication d'un flux JSON par le module et pilotage pull des repondeurs alwaysdata pour diffusion vers des sites statiques Bootstrap Studio. Implementation non demarree, en attente de validation.
 - Evolution 1.3.0 (partie 1 uniquement) : publication du flux `notice.json` + `.htaccess` dedie, regeneration sur sauvegarde/installation/ouverture de la page de configuration, suppression a la desinstallation, version passee en 1.3.0, archive excluant les fichiers generes. Les sites Bootstrap Studio et la tache planifiee alwaysdata restent a realiser.
+- Correctif 1.3.1 : `getLocalPath()` passe en public pour respecter la signature de `ModuleCore` sur PrestaShop 9.2.1 ; contrainte PHP Composer ouverte à `>=8.1`. Sur la boutique Docker locale PS 9.2.1 / PHP 8.5.12, le module charge, reste actif, enregistre ses hooks et publie le flux ; version DB mise a niveau jusqu'a 1.3.1. Le rendu du formulaire BO n'a pas pu etre valide depuis le CLI (contexte admin absent).
+- Correctif 1.3.2 : les langues transmises à `HelperForm` reçoivent `is_default` depuis `PS_LANG_DEFAULT`, pour supprimer le warning du template de formulaire sur la page de configuration.

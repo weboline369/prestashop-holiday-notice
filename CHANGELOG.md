@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.2] - 2026-11-29
+
+- Correction du warning `Undefined array key "is_default"` sur la page de configuration : les langues transmises à `HelperForm` incluent maintenant l'indicateur de langue par défaut.
+
+## [1.3.1] - 2026-11-29
+
+- Correction de visibilité de `getLocalPath()` pour éviter une incompatibilité de signature avec `ModuleCore` de PrestaShop 9.2.1.
+- Compatibilité PHP déclarée à partir de PHP 8.1, sans plafond artificiel à PHP 8.4.
+- Vérification locale partielle sur PrestaShop 9.2.1 avec PHP 8.5.12 : chargement du module, hooks et mise à niveau.
+- Le formulaire complet et le rendu front-office restent à vérifier dans le navigateur de la boutique.
+
 ## [1.3.0] - 2026-09-15
 
 - Publication d'un flux public `notice.json` a la racine du dossier du module, regenere a chaque enregistrement de la configuration.

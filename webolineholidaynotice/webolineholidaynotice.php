@@ -44,7 +44,7 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.3.0';
+        $this->version = '1.3.2';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -287,11 +287,29 @@ class WebolineHolidayNotice extends Module
         $helper->token = Tools::getAdminTokenLite('AdminModules');
         $helper->tpl_vars = [
             'fields_value' => $this->getConfigurationFormValues(),
-            'languages' => Language::getLanguages(false),
+            'languages' => $this->getHelperFormLanguages(),
             'id_language' => $this->context->language->id,
         ];
 
         return $helper->generateForm([$this->getConfigurationForm()]);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function getHelperFormLanguages(): array
+    {
+        // Niveau 1 : HelperForm attend un indicateur is_default pour chaque langue.
+        // Niveau 2 : Language::getLanguages(false) ne le fournit pas toujours, ce qui declenche un warning PHP dans son template.
+        $defaultLanguageId = (int) Configuration::get('PS_LANG_DEFAULT');
+        $languages = Language::getLanguages(false);
+
+        foreach ($languages as &$language) {
+            $language['is_default'] = (int) ($language['id_lang'] ?? 0) === $defaultLanguageId;
+        }
+        unset($language);
+
+        return $languages;
     }
 
     /**
@@ -787,7 +805,7 @@ class WebolineHolidayNotice extends Module
         return $removed;
     }
 
-    private function getLocalPath(): string
+    public function getLocalPath(): string
     {
         // Niveau 1 : chemin disque du dossier du module avec separateur final.
         // Niveau 2 : local_path est fourni par le coeur ; le fallback evite tout appel si le contexte n'est pas encore initialise.

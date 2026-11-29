@@ -11,7 +11,7 @@ La version installable du module est disponible dans les releases GitHub du proj
 Telechargez l'archive :
 
 ```text
-webolineholidaynotice-1.3.0.zip
+webolineholidaynotice-1.3.2.zip
 ```
 
 Puis installez-la depuis le gestionnaire de modules PrestaShop.
@@ -40,14 +40,14 @@ Consommateurs prevus :
 
 ## Compatibilite
 
-- PrestaShop 8.2.1
-- PHP 8.1 et PHP 8.2
+- PrestaShop 8.2.1 et PrestaShop 9.2.1
+- PHP 8.1 ou supérieur, selon la version de PrestaShop
 - Theme Classic de PrestaShop
 - Themes compatibles avec les hooks standards `displayNavFullWidth` et `displayHeader`
 
-Le module est concu pour PrestaShop 8.2.1.
+Le module vise PrestaShop 8.2.1 et 9.2.1. Sur PS 9.2.1, le chargement et la mise à niveau ont été vérifiés en local avec PHP 8.5.12 ; le parcours complet dans le back-office et le rendu front-office restent à valider.
 
-Le code a fait l’objet de contrôles statiques, mais que la validation finale doit être réalisée sur une boutique de test PrestaShop 8.2.1.
+La validation finale du formulaire et du rendu doit être réalisée dans le navigateur d'une boutique de test.
 
 ## Fonctionnalites
 
@@ -66,13 +66,13 @@ Le code a fait l’objet de contrôles statiques, mais que la validation finale 
 
 ## Prerequis
 
-- Une boutique PrestaShop 8.2.1 fonctionnelle.
-- PHP 8.1 ou PHP 8.2 cote boutique.
+- Une boutique PrestaShop 8.2.1 ou 9.2.1 fonctionnelle.
+- PHP 8.1 ou supérieur, selon la version de PrestaShop.
 - Acces au gestionnaire de modules.
 
 ## Installation par ZIP
 
-1. Telecharger l'archive `webolineholidaynotice-1.3.0.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
+1. Telecharger l'archive `webolineholidaynotice-1.3.2.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -177,7 +177,7 @@ Depuis la racine du depot :
 Le script produit :
 
 ```text
-webolineholidaynotice-1.3.0.zip
+webolineholidaynotice-1.3.1.zip
 ```
 
 Le dossier `vendor/`, les fichiers de developpement, ainsi que `notice.json` et `.htaccess` generes a l'execution ne sont pas inclus dans l'archive du module.
@@ -192,7 +192,7 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.3.0
+## Limitations de la version 1.3.2
 
 - Pas de cookie.
 - Pas de compte a rebours.
