@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.3] - 2026-11-29
+
+- Ajout du hook `displayFooterBefore`, appelé par le thème GRAVOLINE, pour afficher la modal sur la page d'accueil.
+
 ## [1.3.2] - 2026-11-29
 
 - Correction du warning `Undefined array key "is_default"` sur la page de configuration : les langues transmises à `HelperForm` incluent maintenant l'indicateur de langue par défaut.

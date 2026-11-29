@@ -11,7 +11,7 @@ La version installable du module est disponible dans les releases GitHub du proj
 Telechargez l'archive :
 
 ```text
-webolineholidaynotice-1.3.2.zip
+webolineholidaynotice-1.3.3.zip
 ```
 
 Puis installez-la depuis le gestionnaire de modules PrestaShop.
@@ -43,7 +43,7 @@ Consommateurs prevus :
 - PrestaShop 8.2.1 et PrestaShop 9.2.1
 - PHP 8.1 ou supérieur, selon la version de PrestaShop
 - Theme Classic de PrestaShop
-- Themes compatibles avec les hooks standards `displayNavFullWidth` et `displayHeader`
+- Thèmes appelant `displayFooterBefore` ou `displayFooter`, ainsi que `displayHeader` pour les assets
 
 Le module vise PrestaShop 8.2.1 et 9.2.1. Sur PS 9.2.1, le chargement et la mise à niveau ont été vérifiés en local avec PHP 8.5.12 ; le parcours complet dans le back-office et le rendu front-office restent à valider.
 
@@ -72,7 +72,7 @@ La validation finale du formulaire et du rendu doit être réalisée dans le nav
 
 ## Installation par ZIP
 
-1. Telecharger l'archive `webolineholidaynotice-1.3.2.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
+1. Telecharger l'archive `webolineholidaynotice-1.3.3.zip` depuis les releases GitHub, ou la generer avec `./build.sh`.
 2. Aller dans `Modules > Gestionnaire de modules`.
 3. Cliquer sur `Installer un module`.
 4. Envoyer l'archive ZIP.
@@ -118,7 +118,7 @@ Le module s'appuie sur le fuseau horaire configure dans PrestaShop et non direct
 
 ## Emplacement de l'affichage
 
-La modal est rendue sur la page d'accueil via le hook `displayFooter`. Les assets sont charges via `displayHeader` avec les methodes officielles du controleur front-office.
+La modal est rendue sur la page d'accueil via `displayFooterBefore` et `displayFooter`. Les assets sont charges via `displayHeader` avec les methodes officielles du controleur front-office.
 
 En dehors de la periode configuree, le module ne genere aucun balisage visible.
 
@@ -192,7 +192,7 @@ Le cache global de PrestaShop ou un cache de reverse proxy peut necessiter une p
 
 La desinstallation supprime les cles de configuration creees par le module. Elle ne supprime ni table SQL ni fichier du coeur, car le module n'en cree pas.
 
-## Limitations de la version 1.3.2
+## Limitations de la version 1.3.3
 
 - Pas de cookie.
 - Pas de compte a rebours.

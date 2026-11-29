@@ -7,8 +7,8 @@ Ce fichier sert de point de reprise pour les futurs developpements du module `we
 - Depot local : chemin dependant de l'environnement de developpement.
 - Branche principale : `main`
 - Module installable : `webolineholidaynotice`
-- Version actuelle : `1.3.2`
-- Archive actuelle : `webolineholidaynotice-1.3.2.zip`
+- Version actuelle : `1.3.3`
+- Archive actuelle : `webolineholidaynotice-1.3.3.zip`
 - Commit initial : `90e339e feat: initial holiday notice module for PrestaShop 8.2.1`
 - Depot GitHub : `weboline369/prestashop-holiday-notice`.
 
@@ -59,7 +59,7 @@ Fichiers generes a l'execution sur boutique, absents du depot et de l'archive :
 
 ## Fonctionnement actuel
 
-- `displayFooter` rend la modal lorsque les conditions sont remplies et que la page courante est l'accueil.
+- `displayFooterBefore` et `displayFooter` rendent la modal lorsque les conditions sont remplies et que la page courante est l'accueil.
 - `displayHeader` charge `views/css/front.css` et `views/js/front.js` pendant la periode active, afin d'eviter un rendu non stylise si la detection d'accueil est trop tardive dans certains themes.
 - La modal affiche la periode configuree sans les heures sous forme `Du JJ/MM/AAAA au JJ/MM/AAAA inclus`.
 - `displayNavFullWidth`, `displayBanner` et `displayTop` restent enregistres pour compatibilite historique mais ne rendent plus de contenu en 1.1.0.
@@ -94,7 +94,7 @@ php -l webolineholidaynotice/webolineholidaynotice.php
 find webolineholidaynotice -name '*.php' -exec php -l {} \;
 composer validate --strict
 ./build.sh
-unzip -l webolineholidaynotice-1.3.2.zip
+unzip -l webolineholidaynotice-1.3.3.zip
 git status
 ```
 
@@ -185,3 +185,4 @@ Decision d'architecture retenue : mode pull. Le module publie un etat JSON, les 
 - Evolution 1.3.0 (partie 1 uniquement) : publication du flux `notice.json` + `.htaccess` dedie, regeneration sur sauvegarde/installation/ouverture de la page de configuration, suppression a la desinstallation, version passee en 1.3.0, archive excluant les fichiers generes. Les sites Bootstrap Studio et la tache planifiee alwaysdata restent a realiser.
 - Correctif 1.3.1 : `getLocalPath()` passe en public pour respecter la signature de `ModuleCore` sur PrestaShop 9.2.1 ; contrainte PHP Composer ouverte à `>=8.1`. Sur la boutique Docker locale PS 9.2.1 / PHP 8.5.12, le module charge, reste actif, enregistre ses hooks et publie le flux ; version DB mise a niveau jusqu'a 1.3.1. Le rendu du formulaire BO n'a pas pu etre valide depuis le CLI (contexte admin absent).
 - Correctif 1.3.2 : les langues transmises à `HelperForm` reçoivent `is_default` depuis `PS_LANG_DEFAULT`, pour supprimer le warning du template de formulaire sur la page de configuration.
+- Correctif 1.3.3 : ajout de `displayFooterBefore` aux hooks du module et du rendu de modal ; ce hook est appelé par le thème GRAVOLINE installé sur le PS9 local. `displayFooter` reste actif pour les autres thèmes.

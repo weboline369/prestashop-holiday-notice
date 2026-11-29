@@ -32,6 +32,7 @@ class WebolineHolidayNotice extends Module
         'displayNavFullWidth',
         'displayBanner',
         'displayTop',
+        'displayFooterBefore',
         'displayFooter',
         'displayHeader',
     ];
@@ -44,7 +45,7 @@ class WebolineHolidayNotice extends Module
         // Niveau 2 : le nom technique doit rester identique au nom du dossier module.
         $this->name = 'webolineholidaynotice';
         $this->tab = 'front_office_features';
-        $this->version = '1.3.2';
+        $this->version = '1.3.3';
         $this->author = 'WEBOLINE';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -134,6 +135,16 @@ class WebolineHolidayNotice extends Module
     {
         // Niveau 1 : displayFooter est place en fin de page, ideal pour injecter une modal.
         // Niveau 2 : le rendu reste conditionnel, donc aucun HTML n'est genere hors periode ou hors accueil.
+        return $this->renderModal();
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function hookDisplayFooterBefore(array $params): string
+    {
+        // Niveau 1 : certains themes, dont GRAVOLINE, appellent displayFooterBefore sans displayFooter.
+        // Niveau 2 : le garde-fou de renderModal empeche un doublon si les deux hooks sont presents.
         return $this->renderModal();
     }
 
